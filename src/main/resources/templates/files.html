@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Manager - File Security</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar h1 {
+            font-size: 24px;
+        }
+        
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .badge {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .logout-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        
+        .upload-section {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            background-color: #f8f9ff;
+            transition: all 0.3s;
+        }
+        
+        .upload-section:hover {
+            border-color: #764ba2;
+            background-color: #f0f2ff;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            margin: 20px 0;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .file-input-label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+        
+        .file-input-label:hover {
+            transform: translateY(-2px);
+        }
+        
+        .upload-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin-left: 10px;
+            transition: all 0.3s;
+        }
+        
+        .upload-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        
+        .upload-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .files-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .files-table th {
+            background-color: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .files-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .files-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-download {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .btn-download:hover {
+            background-color: #0056b3;
+        }
+        
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+            margin-left: 5px;
+        }
+        
+        .btn-delete:hover {
+            background-color: #c82333;
+        }
+        
+        .btn-share {
+            background-color: #17a2b8;
+            color: white;
+            margin-left: 5px;
+        }
+        
+        .btn-share:hover {
+            background-color: #138496;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .file-name {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .file-size {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .selected-files {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>🔐 File Security Manager</h1>
+        <div class="navbar-right">
+            <div class="user-info">
+                <span th:text="${username}">User</span>
+                <span class="badge" th:if="${isAdmin}">ADMIN</span>
+                <span class="badge" th:unless="${isAdmin}">USER</span>
+            </div>
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="card">
+            <h2>📤 Upload Files</h2>
+            <div class="upload-section">
+                <p style="color: #666; margin-bottom: 10px;">Select one or more files to upload</p>
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="file-input-wrapper">
+                        <input type="file" id="fileInput" name="files" multiple>
+                        <label for="fileInput" class="file-input-label">Choose Files</label>
+                    </div>
+                    <button type="submit" class="upload-btn" id="uploadBtn" disabled>Upload Files</button>
+                </form>
+                <div class="selected-files" id="selectedFiles"></div>
+            </div>
+            <div id="uploadMessage"></div>
+        </div>
+        
+        <div class="card">
+            <h2>📁 Available Files</h2>
+            <div th:if="${files.isEmpty()}" class="empty-state">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <p>No files uploaded yet</p>
+            </div>
+            
+            <table class="files-table" th:if="${!files.isEmpty()}">
+                <thead>
+                    <tr>
+                        <th>Filename</th>
+                        <th>Owner</th>
+                        <th>Size</th>
+                        <th>Shared With</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="file : ${files}">
+                        <td>
+                            <span class="file-name" th:text="${file.filename}">file.txt</span>
+                            <span th:if="${file.publicAccess}" style="color: #28a745; font-size: 12px;">🌐 Public</span>
+                        </td>
+                        <td>
+                            <span th:text="${file.owner}">owner</span>
+                        </td>
+                        <td>
+                            <span class="file-size" th:text="${#numbers.formatDecimal(file.size / 1024.0, 1, 2)} + ' KB'">0 KB</span>
+                        </td>
+                        <td>
+                            <span th:if="${file.sharedWith != null and !file.sharedWith.isEmpty()}" 
+                                  th:text="${#strings.setJoin(file.sharedWith, ', ')}" 
+                                  style="font-size: 12px; color: #666;">users</span>
+                            <span th:if="${file.sharedWith == null or file.sharedWith.isEmpty()}" 
+                                  style="font-size: 12px; color: #999;">-</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/files/download/{filename}(filename=${file.filename})}" 
+                               class="btn btn-download">Download</a>
+                            <button th:if="${isAdmin}" 
+                                    class="btn btn-delete" 
+                                    th:onclick="'deleteFile(\'' + ${file.filename} + '\')'">Delete</button>
+                            <button th:if="${isAdmin}" 
+                                    class="btn btn-share" 
+                                    th:onclick="'shareFile(\'' + ${file.filename} + '\')'">Share</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const selectedFiles = document.getElementById('selectedFiles');
+        const uploadForm = document.getElementById('uploadForm');
+        const uploadMessage = document.getElementById('uploadMessage');
+        
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                uploadBtn.disabled = false;
+                let fileList = Array.from(this.files).map(f => f.name).join(', ');
+                selectedFiles.innerHTML = `<strong>Selected:</strong> ${fileList}`;
+            } else {
+                uploadBtn.disabled = true;
+                selectedFiles.innerHTML = '';
+            }
+        });
+        
+        uploadForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            Array.from(fileInput.files).forEach(file => {
+                formData.append('files', file);
+            });
+            
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = 'Uploading...';
+            
+            try {
+                const response = await fetch('/files/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    uploadMessage.innerHTML = `<div class="alert alert-success">✓ ${result.message} (${result.count} file(s))</div>`;
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    uploadMessage.innerHTML = `<div class="alert alert-error">✗ ${result.error}</div>`;
+                    uploadBtn.disabled = false;
+                    uploadBtn.textContent = 'Upload Files';
+                }
+            } catch (error) {
+                uploadMessage.innerHTML = `<div class="alert alert-error">✗ Upload failed: ${error.message}</div>`;
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = 'Upload Files';
+            }
+        });
+        
+        async function deleteFile(filename) {
+            if (!confirm(`Are you sure you want to delete "${filename}"?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/files/delete/${filename}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('✓ File deleted successfully');
+                    location.reload();
+                } else {
+                    alert('✗ ' + result.error);
+                }
+            } catch (error) {
+                alert('✗ Delete failed: ' + error.message);
+            }
+        }
+        
+        async function shareFile(filename) {
+            const targetUsername = prompt(`Enter username to share "${filename}" with:`);
+            
+            if (!targetUsername) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/files/share/${filename}?targetUsername=${encodeURIComponent(targetUsername)}`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert(`✓ File shared with ${targetUsername} successfully`);
+                    location.reload();
+                } else {
+                    alert('✗ ' + result.error);
+                }
+            } catch (error) {
+                alert('✗ Share failed: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
